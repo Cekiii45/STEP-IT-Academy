@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEP IT Academy | Gələcəyin Peşələri</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+/* renkler ve genel ayarlar burda */
+:root {
+--step-blue: #002d5b;
+--step-blue-light: #004080;
+--step-orange: #f39200;
+--step-orange-glow: rgba(243, 146, 0, 0.4);
+--bg-light: #f4f7f6;
+--bg-card: #ffffff;
+--text-dark: #1a1a1a;
+--text-muted: #6c757d;
+--navbar-bg: rgba(255, 255, 255, 0.95);
+--border-color: rgba(0,0,0,0.02);
+--glass-bg: rgba(255, 255, 255, 0.8);
+}
+/* gece modu için renkleri eziyoruz */
+body.dark-mode {
+--step-blue: #80bfff;
+--bg-light: #121212;
+--bg-card: #1e1e1e;
+--text-dark: #e0e0e0;
+--text-muted: #a0a0a0;
+--navbar-bg: rgba(30, 30, 30, 0.95);
+--border-color: rgba(255,255,255,0.05);
+--glass-bg: rgba(30, 30, 30, 0.8);
+}
+html { scroll-behavior: smooth; }
+
+body {
+font-family: 'Inter', sans-serif;
+color: var(--text-dark);
+background-color: var(--bg-light);
+overflow-x: hidden;
+transition: background-color 0.4s ease, color 0.4s ease;
+}
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+font-family: 'Poppins', sans-serif;
+}
+/* sayfa acilirken cikan yukleniyor şeysi */
+#preloader {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: #001a35; z-index: 9999;
+display: flex; align-items: center; justify-content: center;
+flex-direction: column; transition: opacity 0.5s ease;
+}
+.loader-spinner {
+width: 50px; height: 50px;
+border: 5px solid rgba(255,255,255,0.2);
+border-top: 5px solid var(--step-orange);
+border-radius: 50%;
+animation: spin 1s linear infinite;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+/* sagdaki scroll cubugu tasarimi */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-card); }
+::-webkit-scrollbar-thumb { background: var(--step-blue-light); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--step-orange); }
+/* en ustteki ince bar */
+.top-bar {
+background: linear-gradient(90deg, #002d5b 0%, #001a35 100%);
+color: rgba(255,255,255,0.9);
+padding: 8px 0; font-size: 13px; letter-spacing: 0.5px;
+}
+.top-bar a { color: var(--step-orange); text-decoration: none; font-weight: 600; }
+/* menu kismi */
+.navbar {
+background: var(--navbar-bg);
+backdrop-filter: blur(10px);
+padding: 15px 0; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+transition: all 0.3s ease;
+}
+.navbar-brand {
+font-weight: 800; font-size: 26px;
+background: linear-gradient(45deg, var(--step-blue), var(--step-orange));
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-link { font-weight: 500; color: var(--text-dark) !important; margin: 0 10px; position: relative; transition: 0.3s; }
+.nav-link::after {
+content: ''; position: absolute; width: 0; height: 2px;
+bottom: 0; left: 0; background-color: var(--step-orange); transition: width 0.3s ease;
+}
+.nav-link:hover::after { width: 100%; }
+
+/* gunduz gece butonu */
+.theme-toggle-btn {
+background: transparent; border: 1px solid var(--text-muted); color: var(--text-dark);
+border-radius: 50%; width: 40px; height: 40px; display: flex;
+align-items: center; justify-content: center; font-size: 1.2rem;
+cursor: pointer; transition: 0.3s; margin-right: 15px;
+}
+.theme-toggle-btn:hover { background: var(--text-dark); color: var(--bg-card); }
+/* giris ekrani - hero alanı */
+.hero {
+position: relative; min-height: 90vh; display: flex; align-items: center;
+background: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=2072&q=80') center/cover fixed;
+z-index: 1;
+}
+.hero::before {
+content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+background: linear-gradient(135deg, rgba(0, 45, 91, 0.92) 0%, rgba(0, 15, 30, 0.85) 100%);
+z-index: -1;
+}
+.hero h1 { font-size: 4.5rem; line-height: 1.1; letter-spacing: -1px; }
+.hero h1 span { color: var(--step-orange); }
+.typewrite > .wrap { border-right: 0.08em solid #fff; padding-right: 5px; }
+/* buton stilleri */
+.btn-main {
+background: var(--step-orange); color: #fff; padding: 16px 40px;
+border-radius: 50px; font-weight: 600; text-transform: uppercase;
+letter-spacing: 1px; border: none; position: relative; overflow: hidden;
+z-index: 1; box-shadow: 0 10px 20px var(--step-orange-glow);
+transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-main:hover { transform: translateY(-5px); box-shadow: 0 15px 25px var(--step-orange-glow); color: #fff; }
+
+.btn-outline-custom {
+border: 2px solid rgba(255,255,255,0.3); color: #fff; padding: 14px 35px;
+border-radius: 50px; font-weight: 600; backdrop-filter: blur(5px);
+transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-outline-custom:hover { background: #fff; color: #002d5b; border-color: #fff; }
+/* genel basliklar */
+.section-title { font-size: 2.5rem; color: var(--step-blue); font-weight: 800; margin-bottom: 1rem; }
+.text-muted { color: var(--text-muted) !important; }
+/* kart yapilari (kurs, hoca vs hepsi icinde) */
+.stat-card, .course-card, .mentor-card, .review-card {
+background: var(--bg-card); padding: 40px 30px; border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border-color);
+transition: 0.4s ease; position: relative; overflow: hidden;
+color: var(--text-dark);
+}
+
+/* istatistik kartlarinin ustundeki cizgi efekti */
+.stat-card::before {
+content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+background: linear-gradient(90deg, var(--step-blue), var(--step-orange));
+transform: scaleX(0); transition: transform 0.4s ease; transform-origin: left;
+}
+.stat-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+.stat-card:hover::before { transform: scaleX(1); }
+.stat-number { font-size: 3.5rem; font-weight: 800; color: var(--step-blue); line-height: 1; }
+/* kurs kartlarina hover verince havaya kalksin */
+.course-card { z-index: 1; height: 100%; }
+.course-card:hover { transform: translateY(-15px); box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
+.icon-box {
+width: 70px; height: 70px; border-radius: 20px;
+background: linear-gradient(135deg, rgba(0,45,91,0.05), rgba(243,146,0,0.05));
+display: flex; align-items: center; justify-content: center;
+font-size: 30px; color: var(--step-orange); margin-bottom: 25px; transition: 0.4s;
+}
+body.dark-mode .icon-box { background: rgba(255,255,255,0.05); }
+.course-card:hover .icon-box { background: var(--step-blue); color: #fff; transform: rotate(-10deg); }
+/* hocalarin resimleri yuvarlak olsun */
+.mentor-card { padding: 30px 20px; text-align: center; }
+.mentor-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; border: 3px solid var(--step-orange); }
+/* dillerin logolarinin durdugu yer */
+.tech-badge {
+background: var(--bg-card); border: 1px solid var(--border-color);
+padding: 15px 25px; border-radius: 12px; display: inline-flex; align-items: center;
+gap: 10px; font-weight: 600; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+transition: 0.3s; color: var(--text-dark); margin: 10px;
+}
+.tech-badge:hover { transform: translateY(-5px); border-color: var(--step-orange); color: var(--step-orange); }
+/* sss acilir kapanir yerler */
+.accordion-item {
+border: none; background: var(--bg-card); border-radius: 15px !important;
+margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); overflow: hidden;
+}
+.accordion-button {
+font-weight: 600; font-family: 'Poppins', sans-serif; color: var(--step-blue);
+padding: 20px 25px; background: transparent !important; box-shadow: none !important;
+}
+.accordion-button:not(.collapsed) { color: var(--step-orange); }
+body.dark-mode .accordion-button { color: var(--text-dark); }
+body.dark-mode .accordion-button:not(.collapsed) { color: var(--step-orange); }
+/* formun arkasindaki o bugulu cam efekti */
+.contact-section { position: relative; overflow: hidden; }
+.contact-bg {
+position: absolute; top: -50%; right: -20%; width: 600px; height: 600px;
+background: radial-gradient(circle, rgba(243,146,0,0.15) 0%, rgba(255,255,255,0) 70%);
+border-radius: 50%; z-index: 0;
+}
+.form-card {
+background: var(--glass-bg); backdrop-filter: blur(20px);
+border-radius: 30px; border: 1px solid var(--border-color);
+box-shadow: 0 30px 60px rgba(0,0,0,0.05); position: relative; z-index: 1;
+}
+.form-floating > .form-control, .form-floating > .form-select {
+border: 2px solid transparent; background: var(--bg-light); color: var(--text-dark);
+border-radius: 15px; transition: 0.3s;
+}
+.form-control:focus, .form-select:focus {
+border-color: var(--step-orange); box-shadow: 0 0 20px rgba(243, 146, 0, 0.1);
+background: var(--bg-card); color: var(--text-dark);
+}
+/* whatsapp ve yukari cik butonu */
+.float-wa {
+position: fixed; width: 60px; height: 60px; bottom: 40px; right: 40px;
+background-color: #25d366; color: #FFF; border-radius: 50px;
+text-align: center; font-size: 30px; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.5);
+z-index: 1000; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;
+}
+.float-wa:hover { transform: scale(1.1); color: #fff; }
+.scroll-top {
+position: fixed; width: 45px; height: 45px; bottom: 110px; right: 47px;
+background-color: var(--step-blue); color: #FFF; border-radius: 50px;
+text-align: center; font-size: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+z-index: 1000; display: none; align-items: center; justify-content: center;
+cursor: pointer; transition: 0.3s;
+}
+.scroll-top:hover { background-color: var(--step-orange); }
+
+/* Yeni CRUD cədvəli dizaynı */
+.crud-table th { background-color: var(--step-blue) !important; color: white !important; font-weight: 600; }
+body.dark-mode .crud-table th { background-color: #001a35 !important; }
+.crud-table td { vertical-align: middle; color: var(--text-dark); background-color: var(--bg-card); border-color: var(--border-color); }
+
+/* telefonlar icin ufak duzenlemeler */
+@media (max-width: 768px) {
+.hero h1 { font-size: 2.5rem; }
+.btn-main, .btn-outline-custom { width: 100%; justify-content: center; }
+.float-wa { bottom: 20px; right: 20px; width: 50px; height: 50px; font-size: 25px; }
+.scroll-top { bottom: 80px; right: 22px; width: 40px; height: 40px; }
+}
+</style>
+</head>
+<body>
+<div id="preloader">
+<div class="loader-spinner"></div>
+<h4 class="text-white mt-3 font-monospace">STEP IT Acdemy <span style="color:var(--step-orange)">.</span></h4>
+</div>
+<div class="top-bar d-none d-md-block">
+<div class="container d-flex justify-content-between align-items-center">
+<span><i class="bi bi-geo-alt-fill me-2"></i> STEP IT Academy Baku</span>
+<span>
+<i class="bi bi-whatsapp me-2"></i> Qeydiyyat və məlumat:
+<a href="https://wa.me/994555920535" target="_blank">+994 55 592 05 35</a>
+</span>
+</div>
+</div>
+<nav class="navbar navbar-expand-lg sticky-top">
+<div class="container">
+<a class="navbar-brand" href="#">STEP IT Academy</a>
+<div class="d-flex align-items-center order-lg-last">
+<button id="themeToggle" class="theme-toggle-btn" title="Gecə/Gündüz rejimi">
+<i class="bi bi-moon-fill" id="themeIcon"></i>
+</button>
+<button id="langToggle" class="theme-toggle-btn fw-bold fs-6" title="Dili dəyiş">
+AZ
+</button>
+<div class="d-none d-lg-block">
+<a href="#contact" class="btn btn-main" style="padding: 10px 25px; font-size: 14px;">Məsləhət al</a>
+</div>
+<button class="navbar-toggler border-0 shadow-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+<i class="bi bi-list fs-1" style="color: var(--text-dark);"></i>
+</button>
+</div>
+
+<div class="collapse navbar-collapse" id="navbarNav">
+<ul class="navbar-nav mx-auto">
+<li class="nav-item"><a class="nav-link" href="#about">Haqqımızda</a></li>
+<li class="nav-item"><a class="nav-link" href="#courses">Proqramlar</a></li>
+<li class="nav-item"><a class="nav-link" href="#mentors">Müəllimlər</a></li>
+<li class="nav-item"><a class="nav-link" href="#faq">Sual-cavab</a></li>
+</ul>
+</div>
+</div>
+</nav>
+<header class="hero">
+<div class="container">
+<div class="row">
+<div class="col-lg-8" data-aos="fade-up" data-aos-duration="1000">
+<span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold"> 🚀  IT Karyerana İndi Başla</span>
+<h1 class="text-white fw-bold mb-4">Gələcəyin Peşələrini <br> <span class="typewrite" data-period="2000" data-type='[ "Bizimlə Öyrən", "Praktikada Tətbiq Et", "Karyeraya Çevir" ]'></span></h1>
+<p class="fs-5 text-white-50 mb-5 pe-lg-5">Sıfırdan peşəkar səviyyəyə qədər praktiki təhsil. Məzunlarımızın 90%-i ilk 6 ay ərzində işlə təmin olunur.</p>
+
+<div class="d-flex flex-column flex-sm-row gap-4">
+<a href="#contact" class="btn-main">
+Qeydiyyatdan Keç <i class="bi bi-arrow-right"></i>
+</a>
+<a href="https://wa.me/994555920535" target="_blank" class="btn-outline-custom">
+<i class="bi bi-whatsapp"></i> WhatsApp-a yaz
+</a>
+</div>
+</div>
+</div>
+</div>
+</header>
+<section id="about" class="py-5 mt-5">
+<div class="container">
+<div class="row mb-5 text-center" data-aos="fade-up">
+<div class="col-12">
+<h2 class="section-title">Niyə Məhz STEP IT?</h2>
+<p class="text-muted fs-5">Rəqəmlər yalan danışmır, beynəlxalq təcrübə fərq yaradır.</p>
+</div>
+</div>
+<div class="row g-4 text-center">
+<div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+<div class="stat-card">
+<div class="stat-number mb-2 counter" data-target="25">0</div>
+<h5 class="fw-bold mb-0">İllik Beynəlxalq Təcrübə</h5>
+</div>
+</div>
+<div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+<div class="stat-card">
+<div class="stat-number mb-2"><span class="counter" data-target="250">0</span>K+</div>
+<h5 class="fw-bold mb-0">Dünya Üzrə Məzun</h5>
+</div>
+</div>
+<div class="col-lg-4 col-md-12" data-aos="fade-up" data-aos-delay="300">
+<div class="stat-card">
+<div class="stat-number mb-2"><span class="counter" data-target="100">0</span>%</div>
+<h5 class="fw-bold mb-0">Praktiki Məşğələlər</h5>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-5 bg-transparent overflow-hidden">
+<div class="container text-center" data-aos="fade-in">
+<h5 class="text-muted fw-bold mb-4">ÖYRƏNƏCƏYİNİZ ALƏTLƏR VƏ DİLLƏR</h5>
+<div class="d-flex flex-wrap justify-content-center">
+<div class="tech-badge"><i class="bi bi-filetype-py text-primary fs-4"></i> Python</div>
+<div class="tech-badge"><i class="bi bi-filetype-java text-danger fs-4"></i> Java / C++</div>
+<div class="tech-badge"><i class="bi bi-code-slash text-success fs-4"></i> Web Dev</div>
+<div class="tech-badge"><i class="bi bi-vector-pen text-warning fs-4"></i> UI/UX Design</div>
+<div class="tech-badge"><i class="bi bi-shield-check text-dark fs-4" style="color:var(--text-dark)!important"></i> Cyber Security</div>
+<div class="tech-badge"><i class="bi bi-database text-info fs-4"></i> SQL & DB</div>
+</div>
+</div>
+</section>
+<section id="courses" class="py-5 my-5">
+<div class="container">
+<div class="d-flex justify-content-between align-items-end mb-5" data-aos="fade-right">
+<div>
+<span class="text-uppercase fw-bold text-warning mb-2 d-block">Tədris Proqramları</span>
+<h2 class="section-title mb-0">Tələb Olunan Sahələr</h2>
+</div>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+<div class="course-card">
+<div class="icon-box"><i class="bi bi-code-slash"></i></div>
+<h4 class="fw-bold mb-3">Proqramlaşdırma</h4>
+<p class="text-muted mb-4">Python, C++, Java və Veb inkişafı kursları ilə beynəlxalq səviyyəli proqramçı ol.</p>
+<a href="https://wa.me/994555920535" target="_blank" class="text-decoration-none fw-bold" style="color: var(--step-blue);">
+Ətraflı məlumat <i class="bi bi-arrow-right ms-2"></i>
+</a>
+</div>
+</div>
+
+<div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+<div class="course-card">
+<div class="icon-box"><i class="bi bi-palette"></i></div>
+<h4 class="fw-bold mb-3">Qrafik və 3D Dizayn</h4>
+<p class="text-muted mb-4">Photoshop, Illustrator və 3D Max ilə kreativ ideyalarını vizuallaşdırmağı öyrən.</p>
+<a href="https://wa.me/994555920535" target="_blank" class="text-decoration-none fw-bold" style="color: var(--step-blue);">
+Ətraflı məlumat <i class="bi bi-arrow-right ms-2"></i>
+</a>
+</div>
+</div>
+<div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="300">
+<div class="course-card">
+<div class="icon-box"><i class="bi bi-shield-lock"></i></div>
+<h4 class="fw-bold mb-3">Kibertəhlükəsizlik</h4>
+<p class="text-muted mb-4">Şəbəkə administratoru kimi kiberhücumlara qarşı müdafiə sistemlərini qurmağı öyrən.</p>
+<a href="https://wa.me/994555920535" target="_blank" class="text-decoration-none fw-bold" style="color: var(--step-blue);">
+Ətraflı məlumat <i class="bi bi-arrow-right ms-2"></i>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="mentors" class="py-5">
+<div class="container">
+<div class="text-center mb-5" data-aos="fade-up">
+<span class="text-uppercase fw-bold text-warning mb-2 d-block">Ekspertlər</span>
+<h2 class="section-title">Peşəkar Təlimçilərimiz</h2>
+</div>
+<div class="row g-4">
+<div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+<div class="mentor-card">
+<img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=256&q=80" alt="Mentor" class="mentor-img">
+<h4 class="fw-bold">Rihat Mehdiyev</h4>
+<p class="text-muted mb-3">Senior Software Engineer</p>
+<div class="d-flex justify-content-center gap-2">
+<span class="badge bg-secondary">Python</span> <span class="badge bg-secondary">C++</span>
+</div>
+</div>
+</div>
+<div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+<div class="mentor-card">
+<img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&q=80" alt="Mentor" class="mentor-img">
+<h4 class="fw-bold">Aygün Məmmədova</h4>
+<p class="text-muted mb-3">Art Director & UI/UX</p>
+<div class="d-flex justify-content-center gap-2">
+<span class="badge bg-secondary">Figma</span> <span class="badge bg-secondary">Adobe CC</span>
+</div>
+</div>
+</div>
+<div class="col-lg-4 col-md-6 mx-auto" data-aos="fade-up" data-aos-delay="300">
+<div class="mentor-card">
+<img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=256&q=80" alt="Mentor" class="mentor-img">
+<h4 class="fw-bold">Cavid Hüseynzadə</h4>
+<p class="text-muted mb-3">Kibertəhlükəsizlik Mütəxəssisi</p>
+<div class="d-flex justify-content-center gap-2">
+<span class="badge bg-secondary">Networks</span> <span class="badge bg-secondary">Linux</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="faq" class="py-5">
+<div class="container py-5">
+<div class="row align-items-center">
+<div class="col-lg-5 mb-5 mb-lg-0" data-aos="fade-right">
+<h2 class="section-title">Tez-Tez Verilən Suallar</h2>
+<p class="text-muted fs-5 mb-4">Sizi maraqlandıran sualların cavablarını burada tapın. Daha ətraflı məlumat üçün bizə yaza bilərsiniz.</p>
+<a href="https://wa.me/994555920535" target="_blank" class="btn btn-outline-secondary rounded-pill px-4 py-3 fw-bold">
+Sualını bizə ver <i class="bi bi-whatsapp text-success ms-2"></i>
+</a>
+</div>
+<div class="col-lg-7" data-aos="fade-left">
+<div class="accordion" id="accordionFAQ">
+<div class="accordion-item">
+<h2 class="accordion-header">
+<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+İlkin IT biliyi lazımdırmı?
+</button>
+</h2>
+<div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionFAQ">
+<div class="accordion-body text-muted">
+Xeyr, tədris proqramımız tam sıfırdan başlayanlar üçün nəzərdə tutulub. Bütün əsasları peşəkar müəllimlərimiz addım-addım sizə öyrədəcək.
+</div>
+</div>
+</div>
+<div class="accordion-item">
+<h2 class="accordion-header">
+<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+Məzun olduqda beynəlxalq diplom verilirmi?
+</button>
+</h2>
+<div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+<div class="accordion-body text-muted">
+Bəli, proqramı uğurla bitirən hər bir tələbəyə beynəlxalq səviyyədə tanınan STEP IT Academy diplomu və əlavə beynəlxalq sertifikatlar təqdim olunur.
+</div>
+</div>
+</div>
+<div class="accordion-item">
+<h2 class="accordion-header">
+<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+Dərslər onlayn yoxsa əyani keçirilir?
+</button>
+</h2>
+<div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionFAQ">
+<div class="accordion-body text-muted">
+Seçiminizə uyğun olaraq həm tam əyani, həm də onlayn qruplarımız mövcuddur. Tədris keyfiyyəti hər iki formatda eyni yüksək səviyyədədir.
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="contact" class="contact-section py-5 my-5">
+<div class="contact-bg"></div>
+<div class="container relative z-1">
+<div class="row justify-content-center mb-5">
+<div class="col-lg-8" data-aos="zoom-in" data-aos-duration="1000">
+<div class="form-card p-4 p-md-5">
+<div class="text-center mb-5">
+<span class="badge bg-primary text-white mb-2 px-3 py-2 rounded-pill">CRUD Simulyasiyası</span>
+<h2 class="fw-bold" style="color: var(--step-blue);">Karyeranıza İlk Addımı Atın</h2>
+<p class="text-muted">Laboratoriya №4 Tələbi: Yarat (Create), Oxu (Read), Yenilə (Update), Sil (Delete) əməliyyatları.</p>
+</div>
+
+<form id="registrationForm">
+<div class="row g-3">
+<div class="col-md-6">
+<div class="form-floating mb-3">
+<input type="text" class="form-control" id="nameInput" placeholder="Ad və Soyad" required>
+<label for="nameInput">Ad və Soyad</label>
+</div>
+</div>
+<div class="col-md-6">
+<div class="form-floating mb-3">
+<input type="tel" class="form-control" id="phoneInput" placeholder="Telefon" required>
+<label for="phoneInput">Telefon Nömrəsi</label>
+</div>
+</div>
+<div class="col-12">
+<div class="form-floating mb-4">
+<select class="form-select" id="courseSelect" required>
+<option value="" selected disabled>Siyahıdan seçin...</option>
+<option value="Proqramlaşdırma">Proqramlaşdırma</option>
+<option value="Qrafik Dizayn">Qrafik Dizayn</option>
+<option value="Kibertəhlükəsizlik">Kibertəhlükəsizlik</option>
+</select>
+<label for="courseSelect">Hansı sahə ilə maraqlanırsınız?</label>
+</div>
+</div>
+<div class="col-12 text-center mt-2">
+<button type="submit" id="submitBtn" class="btn-main w-100 py-3 fs-5 rounded-4">
+Məlumatı Əlavə Et <i class="bi bi-plus-circle ms-2"></i>
+</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<div class="row justify-content-center" data-aos="fade-up">
+<div class="col-lg-10">
+<div class="form-card p-4 p-md-5">
+<h4 class="fw-bold mb-4" style="color: var(--step-blue);"><i class="bi bi-table me-2"></i> Müraciətlər Siyahısı (Verilənlər Bazası)</h4>
+<div class="table-responsive">
+<table class="table crud-table table-bordered table-hover text-center align-middle mb-0">
+<thead>
+<tr>
+<th width="5%">#</th>
+<th width="25%">Ad və Soyad</th>
+<th width="20%">Telefon</th>
+<th width="25%">Sahə</th>
+<th width="25%">Əməliyyatlar</th>
+</tr>
+</thead>
+<tbody id="crudTableBody">
+</tbody>
+</table>
+<div id="emptyMessage" class="text-center text-muted py-4 d-none">
+Siyahı boşdur. Zəhmət olmasa yuxarıdakı formdan məlumat əlavə edin.
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<footer>
+<div class="container">
+<div class="row g-4 mb-5">
+<div class="col-lg-4 col-md-6">
+<h3 class="fw-bold mb-4 text-white">STEP IT Academy</h3>
+<p class="mb-4 pe-lg-4">1999-cu ildən bəri IT sahəsində qlobal mütəxəssislər hazırlayan beynəlxalq təhsil müəssisəsi.</p>
+<div class="social-icons">
+<a href="#"><i class="bi bi-facebook"></i></a>
+<a href="#"><i class="bi bi-instagram"></i></a>
+<a href="#"><i class="bi bi-linkedin"></i></a>
+<a href="#"><i class="bi bi-youtube"></i></a>
+</div>
+</div>
+<div class="col-lg-2 col-md-6 footer-links">
+<h5 class="footer-title">Keçidlər</h5>
+<a href="#about">Haqqımızda</a>
+<a href="#courses">Kurslar</a>
+<a href="#mentors">Müəllimlər</a>
+<a href="#faq">Sual-Cavab</a>
+</div>
+<div class="col-lg-3 col-md-6 footer-links">
+<h5 class="footer-title">Əlaqə</h5>
+<p class="mb-2"><i class="bi bi-geo-alt text-warning me-2"></i> Koroğlu Rəhimov 70, Bakı</p>
+<p class="mb-2"><i class="bi bi-envelope text-warning me-2"></i> baku@itstep.org</p>
+<a href="https://wa.me/994555920535" target="_blank" class="mt-3 text-white fw-bold d-inline-block text-decoration-none">
+<i class="bi bi-telephone-fill text-warning me-2"></i> +994 55 592 05 35
+</a>
+</div>
+</div>
+<div class="pt-4 border-top border-secondary text-center">
+<p class="small mb-0">&copy; 2026 STEP IT Academy. Bütün hüquqlar qorunur.</p>
+</div>
+</div>
+</footer>
+<a href="https://wa.me/994555920535" target="_blank" class="float-wa" title="WhatsApp-la əlaqə">
+<i class="bi bi-whatsapp"></i>
+</a>
+<div class="scroll-top" id="scrollTop" onclick="window.scrollTo(0,0)" title="Yuxarı qayıt">
+<i class="bi bi-chevron-up"></i>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+// sayfa yuklenince loaderi kapat
+window.addEventListener('load', () => {
+const preloader = document.getElementById('preloader');
+preloader.style.opacity = '0';
+setTimeout(() => preloader.style.display = 'none', 500);
+});
+// animasyon kütüphanesini calistir
+AOS.init({ duration: 900, once: true, offset: 80 });
+
+// --- JSON Sazlamalar (Dil və Mövzu) --- //
+let appConfig = { theme: "light", language: "az", version: 1.0 };
+const savedConfig = localStorage.getItem('appConfigJSON');
+if (savedConfig) { appConfig = JSON.parse(savedConfig); } 
+else { localStorage.setItem('appConfigJSON', JSON.stringify(appConfig)); }
+
+const themeToggleBtn = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const langToggleBtn = document.getElementById('langToggle');
+
+if (appConfig.theme === 'dark') {
+    document.body.classList.add('dark-mode');
+    themeIcon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+}
+if (appConfig.language === 'en') { langToggleBtn.innerText = "EN"; } 
+else { langToggleBtn.innerText = "AZ"; }
+
+themeToggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    if (document.body.classList.contains('dark-mode')) {
+        themeIcon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+        appConfig.theme = 'dark';
+    } else {
+        themeIcon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+        appConfig.theme = 'light';
+    }
+    localStorage.setItem('appConfigJSON', JSON.stringify(appConfig));
+});
+
+langToggleBtn.addEventListener('click', () => {
+    if (appConfig.language === 'az') {
+        appConfig.language = 'en';
+        langToggleBtn.innerText = "EN";
+    } else {
+        appConfig.language = 'az';
+        langToggleBtn.innerText = "AZ";
+    }
+    localStorage.setItem('appConfigJSON', JSON.stringify(appConfig));
+});
+
+// --- CRUD ƏMƏLİYYATLARI (Yarat, Oxu, Yenilə, Sil) --- //
+let applications = JSON.parse(localStorage.getItem('crudApps')) || [];
+let editIndex = -1; // -1 = Create modu, >=0 = Update modu
+
+function renderTable() {
+    const tbody = document.getElementById('crudTableBody');
+    const emptyMsg = document.getElementById('emptyMessage');
+    tbody.innerHTML = '';
+    
+    if (applications.length === 0) {
+        emptyMsg.classList.remove('d-none');
+    } else {
+        emptyMsg.classList.add('d-none');
+        applications.forEach((app, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold">${index + 1}</td>
+                    <td>${app.name}</td>
+                    <td>${app.phone}</td>
+                    <td><span class="badge bg-secondary">${app.course}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-warning me-1" onclick="editApp(${index})" title="Yenilə">
+                            <i class="bi bi-pencil-square"></i> Yenilə
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteApp(${index})" title="Sil">
+                            <i class="bi bi-trash3"></i> Sil
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+}
+
+// Yaratmaq (Create) və ya Yeniləmək (Update)
+document.getElementById('registrationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('nameInput').value;
+    const phone = document.getElementById('phoneInput').value;
+    const course = document.getElementById('courseSelect').value;
+
+    if (editIndex === -1) {
+        // Yeni qeyd (Create)
+        applications.push({ name, phone, course });
+        Swal.fire({ title: 'Əlavə edildi!', icon: 'success', confirmButtonColor: '#f39200', timer: 1500, showConfirmButton: false });
+    } else {
+        // Mövcud qeydi yenilə (Update)
+        applications[editIndex] = { name, phone, course };
+        editIndex = -1; // Yenidən Create moduna qayıt
+        document.getElementById('submitBtn').innerHTML = 'Məlumatı Əlavə Et <i class="bi bi-plus-circle ms-2"></i>';
+        Swal.fire({ title: 'Yeniləndi!', icon: 'success', confirmButtonColor: '#f39200', timer: 1500, showConfirmButton: false });
+    }
+
+    localStorage.setItem('crudApps', JSON.stringify(applications));
+    renderTable(); // Oxuma (Read)
+    this.reset();
+});
+
+// Yeniləmək üçün formaya köçür (Update Setup)
+window.editApp = function(index) {
+    const app = applications[index];
+    document.getElementById('nameInput').value = app.name;
+    document.getElementById('phoneInput').value = app.phone;
+    document.getElementById('courseSelect').value = app.course;
+    editIndex = index;
+    
+    document.getElementById('submitBtn').innerHTML = 'Dəyişikliyi Saxla <i class="bi bi-save ms-2"></i>';
+    document.getElementById('submitBtn').classList.replace('btn-main', 'btn-warning');
+    setTimeout(() => document.getElementById('submitBtn').classList.replace('btn-warning', 'btn-main'), 500); // Effect
+    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+};
+
+// Silmək (Delete)
+window.deleteApp = function(index) {
+    Swal.fire({
+        title: 'Əminsiniz?',
+        text: "Bu məlumat bazadan silinəcək!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Bəli, sil!',
+        cancelButtonText: 'İmtina'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            applications.splice(index, 1);
+            localStorage.setItem('crudApps', JSON.stringify(applications));
+            renderTable();
+            Swal.fire({title:'Silindi!', icon:'success', confirmButtonColor: '#f39200', timer: 1500, showConfirmButton: false});
+            
+            // Əgər edit olunarkən silindisə formanı sıfırla
+            if(editIndex === index) {
+                document.getElementById('registrationForm').reset();
+                editIndex = -1;
+                document.getElementById('submitBtn').innerHTML = 'Məlumatı Əlavə Et <i class="bi bi-plus-circle ms-2"></i>';
+            }
+        }
+    });
+};
+
+// İlk açılışda cədvəli yüklə (Read)
+renderTable();
+
+
+// asagi inince yukari cik butonu ciksin
+window.addEventListener('scroll', () => {
+const scrollBtn = document.getElementById('scrollTop');
+if (window.scrollY > 300) { scrollBtn.style.display = 'flex'; }
+else { scrollBtn.style.display = 'none'; }
+});
+// sayilarin artmasi animasyonu
+const counters = document.querySelectorAll('.counter');
+const speed = 200;
+counters.forEach(counter => {
+const updateCount = () => {
+const target = +counter.getAttribute('data-target');
+const count = +counter.innerText;
+const inc = target / speed;
+if (count < target) {
+counter.innerText = Math.ceil(count + inc);
+setTimeout(updateCount, 15);
+} else { counter.innerText = target; }
+};
+let observer = new IntersectionObserver(function(entries) {
+if(entries[0].isIntersecting === true) updateCount();
+}, { threshold: [0.5] });
+observer.observe(counter);
+});
+// daktilo gibi yazma efekti burasi
+var TxtType = function(el, toRotate, period) {
+this.toRotate = toRotate;
+this.el = el;
+this.loopNum = 0;
+this.period = parseInt(period, 10) || 2000;
+this.txt = '';
+this.tick();
+this.isDeleting = false;
+};
+TxtType.prototype.tick = function() {
+var i = this.loopNum % this.toRotate.length;
+var fullTxt = this.toRotate[i];
+if (this.isDeleting) { this.txt = fullTxt.substring(0, this.txt.length - 1); }
+else { this.txt = fullTxt.substring(0, this.txt.length + 1); }
+this.el.innerHTML = '<span class="wrap">'+this.txt+'</span>';
+var that = this;
+var delta = 200 - Math.random() * 100;
+if (this.isDeleting) { delta /= 2; }
+if (!this.isDeleting && this.txt === fullTxt) { delta = this.period; this.isDeleting = true; }
+else if (this.isDeleting && this.txt === '') { this.isDeleting = false; this.loopNum++; delta = 500; }
+setTimeout(function() { that.tick(); }, delta);
+};
+window.onload = function() {
+var elements = document.getElementsByClassName('typewrite');
+for (var i=0; i<elements.length; i++) {
+var toRotate = elements[i].getAttribute('data-type');
+var period = elements[i].getAttribute('data-period');
+if (toRotate) { new TxtType(elements[i], JSON.parse(toRotate), period); }
+}
+};
+</script>
+</body>
+</html>
